@@ -16,7 +16,7 @@
       --surface: #ffffff;
       --surface-soft: #f4f8fa;
       --ink: #172a3a;
-      --muted: #647a8b;
+      --muted: #5b7182;
       --line: #e1e9ee;
       --blue: #2879a7;
       --blue-soft: #e7f2f8;
@@ -61,7 +61,7 @@
     button { color: inherit; }
 
     .app {
-      width: min(100%, 552px);
+      width: min(100%, 680px);
       margin: 0 auto;
       animation: arrive .7s cubic-bezier(.2, .8, .2, 1) both;
     }
@@ -173,9 +173,36 @@
     .search button:disabled { cursor: wait; opacity: .7; }
     .search button svg { width: 18px; height: 18px; color: currentColor; }
 
+    .search .location-button {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--blue);
+      cursor: pointer;
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+
+    .search .location-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .search .location-button:disabled { cursor: wait; opacity: .6; }
+    .search .location-button svg { width: 18px; height: 18px; color: currentColor; }
+
     :focus-visible { outline: 3px solid #68b7dd; outline-offset: 3px; }
 
     .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       min-height: 22px;
       margin: -12px 3px 9px;
       color: var(--muted);
@@ -183,6 +210,18 @@
     }
     .notice[data-kind="error"] { color: #b34a3b; }
     @media (prefers-color-scheme: dark) { .notice[data-kind="error"] { color: #ff9a87; } }
+    .notice[hidden] { display: none; }
+    .retry-button {
+      flex: 0 0 auto;
+      padding: 3px 9px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
 
     .current {
       position: relative;
@@ -195,6 +234,34 @@
       box-shadow: var(--shadow);
       isolation: isolate;
     }
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      border-radius: 7px;
+      background: rgba(235, 248, 255, .16);
+    }
+    .skeleton::after {
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(235, 248, 255, .2), transparent);
+      animation: shimmer 1.5s ease-in-out infinite;
+      content: "";
+    }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+    .temperature[data-loading="true"] {
+      width: 118px;
+      height: 82px;
+      margin: 3px 0;
+      font-size: 0;
+    }
+    .condition-name[data-loading="true"] { width: 118px; height: 18px; font-size: 0; }
+    .high-low[data-loading="true"] { width: 102px; height: 14px; font-size: 0; }
+    .fact-value[data-loading="true"] { width: 48px; height: 18px; font-size: 0; }
+    .day[data-loading="true"] .day-name,
+    .day[data-loading="true"] .day-temp,
+    .day[data-loading="true"] .rain { width: 42px; height: 13px; font-size: 0; }
+    .day[data-loading="true"] .day-icon { border-radius: 50%; background: var(--surface-soft); }
 
     .current::before, .current::after {
       position: absolute;
@@ -308,6 +375,15 @@
     .day-temp { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .day-temp span { margin-left: 3px; color: var(--muted); font-weight: 500; }
     .rain { min-height: 16px; margin-top: 4px; color: var(--blue); font-size: 11px; }
+    .forecast-empty {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
 
     .footer {
       display: flex;
@@ -319,7 +395,7 @@
     }
     .footer a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-    @media (max-width: 420px) {
+    @media (max-width: 520px) {
       body { padding: 24px 14px 22px; }
       .topbar { margin-bottom: 20px; }
       .current { min-height: 260px; padding: 22px 20px 19px; border-radius: 19px; }
@@ -331,6 +407,17 @@
       .day-icon { width: 30px; height: 30px; }
       .day-temp { font-size: 12px; }
       .footer { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 360px) {
+      body { padding-right: 10px; padding-left: 10px; }
+      .search { gap: 7px; padding-left: 11px; }
+      .search .location-button, .search button { width: 34px; height: 34px; }
+      .temperature[data-loading="true"] { width: 90px; }
+      .weather-facts { font-size: 13px; }
+      .fact + .fact { padding-left: 8px; }
+      .forecast { gap: 4px; }
+      .day-temp { font-size: 11px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -385,6 +472,10 @@
     <symbol id="icon-wind" viewBox="0 0 24 24">
       <path d="M3 8h13a3 3 0 1 0-3-3M2 12h18a2 2 0 1 1-2 2M4 16h10a3 3 0 1 1-3 3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
     </symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24">
+      <path d="M19 10.2c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
     <symbol id="icon-drop" viewBox="0 0 24 24">
       <path d="M12 3.2S5.8 10.1 5.8 14.5a6.2 6.2 0 0 0 12.4 0C18.2 10.1 12 3.2 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
       <path d="M9 15.2a3.1 3.1 0 0 0 3.1 3.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
@@ -407,13 +498,19 @@
       <svg aria-hidden="true"><use href="#icon-search"/></svg>
       <label for="citySearch" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Search a city</label>
       <input id="citySearch" name="city" type="search" placeholder="Search any city…" autocomplete="off" enterkeyhint="search">
+      <button class="location-button" id="locationButton" type="button" aria-label="Use my current location" title="Use my current location">
+        <svg aria-hidden="true"><use href="#icon-location"/></svg>
+      </button>
       <button id="searchButton" type="submit" aria-label="Search city">
         <svg aria-hidden="true"><use href="#icon-arrow"/></svg>
       </button>
     </form>
-    <p class="notice" id="notice" aria-live="polite"></p>
+    <div class="notice" id="notice" role="status" aria-live="polite">
+      <span id="noticeText"></span>
+      <button class="retry-button" id="retryButton" type="button" hidden>Try again</button>
+    </div>
 
-    <section class="current" aria-labelledby="cityName">
+    <section class="current" id="currentPanel" aria-labelledby="cityName" aria-busy="true">
       <div class="current-top">
         <div class="location">
           <h1 class="city" id="cityName">Tokyo</h1>
@@ -460,20 +557,6 @@
 
   <script>
     (() => {
-      const fallbackWeather = {
-        city: "Tokyo",
-        country: "Japan",
-        timezone: "Asia/Tokyo",
-        current: { temperature_2m: 18, apparent_temperature: 17, relative_humidity_2m: 58, wind_speed_10m: 11, weather_code: 2, is_day: 1 },
-        daily: {
-          time: ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
-          weather_code: [2, 1, 3, 61, 2],
-          temperature_2m_max: [20, 19, 17, 15, 18],
-          temperature_2m_min: [13, 12, 11, 10, 12],
-          precipitation_probability_max: [10, 5, 15, 70, 20]
-        }
-      };
-
       const conditions = [
         { codes: [0], label: "Clear sky", icon: "sun" },
         { codes: [1], label: "Mostly clear", icon: "partly" },
@@ -490,8 +573,17 @@
       const form = $("searchForm");
       const input = $("citySearch");
       const button = $("searchButton");
+      const locationButton = $("locationButton");
       const forecast = $("forecast");
       const liveState = $("liveState");
+      const currentPanel = $("currentPanel");
+      const notice = $("notice");
+      const noticeText = $("noticeText");
+      const retryButton = $("retryButton");
+      let hasWeather = false;
+      let retryAction = null;
+      let activePlace = { name: "Tokyo", country: "Japan", latitude: 35.6762, longitude: 139.6503 };
+      let activeTimezone = "Asia/Tokyo";
 
       function weatherFor(code) {
         return conditions.find((item) => item.codes.includes(Number(code))) || { label: "Changing skies", icon: "partly" };
@@ -499,8 +591,8 @@
 
       function dateLabel(isoDate, index) {
         if (index === 0) return "Today";
-        const date = new Date(isoDate + "T12:00:00");
-        return new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+        const date = new Date(isoDate + "T00:00:00Z");
+        return new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" }).format(date);
       }
 
       function setStatus(mode, message) {
@@ -508,12 +600,82 @@
         $("liveLabel").textContent = message;
       }
 
-      function render(data, isFallback) {
+      function showNotice(message, kind, canRetry) {
+        noticeText.textContent = message;
+        notice.dataset.kind = kind || "";
+        notice.hidden = !message;
+        retryButton.hidden = !canRetry;
+      }
+
+      function clearNotice() {
+        showNotice("", "", false);
+      }
+
+      function localTime(timezone) {
+        try {
+          return new Intl.DateTimeFormat(undefined, {
+            timeZone: timezone,
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date());
+        } catch (_error) {
+          return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
+        }
+      }
+
+      function updatePlaceDetail(data) {
+        activeTimezone = data.timezone || activeTimezone;
+        const time = localTime(activeTimezone);
+        const place = data.local ? "Your location" : data.country || data.admin1 || "Local conditions";
+        $("placeDetail").textContent = `${place} · ${time} local`;
+      }
+
+      function renderSkeletons() {
+        ["currentTemp", "currentCondition", "todayHighLow", "feelsLike", "humidity", "windSpeed"].forEach((id) => {
+          const element = $(id);
+          element.classList.add("skeleton");
+          element.dataset.loading = "true";
+        });
+        forecast.replaceChildren();
+        for (let i = 0; i < 5; i += 1) {
+          const day = document.createElement("article");
+          day.className = "day";
+          day.dataset.loading = "true";
+          day.setAttribute("aria-hidden", "true");
+          const name = document.createElement("div");
+          name.className = "day-name skeleton";
+          const icon = document.createElement("div");
+          icon.className = "day-icon";
+          const temperature = document.createElement("div");
+          temperature.className = "day-temp skeleton";
+          const rain = document.createElement("div");
+          rain.className = "rain skeleton";
+          day.append(name, icon, temperature, rain);
+          forecast.append(day);
+        }
+      }
+
+      function clearSkeletons() {
+        document.querySelectorAll(".skeleton").forEach((element) => {
+          element.classList.remove("skeleton");
+          delete element.dataset.loading;
+        });
+      }
+
+      function renderEmpty() {
+        const empty = document.createElement("p");
+        empty.className = "forecast-empty";
+        empty.textContent = "Your five-day outlook will appear here when weather data is available.";
+        forecast.replaceChildren(empty);
+      }
+
+      function render(data) {
         const current = data.current;
         const daily = data.daily;
         const currentWeather = weatherFor(current.weather_code);
+        clearSkeletons();
         $("cityName").textContent = data.city;
-        $("placeDetail").textContent = [data.admin1, data.country].filter(Boolean).join(" · ") || "Local conditions";
+        updatePlaceDetail(data);
         $("currentTemp").textContent = `${Math.round(current.temperature_2m)}°`;
         $("currentCondition").textContent = currentWeather.label;
         const currentUse = document.createElementNS(svgNamespace, "use");
@@ -523,13 +685,14 @@
         $("feelsLike").textContent = `${Math.round(current.apparent_temperature)}°`;
         $("humidity").textContent = `${Math.round(current.relative_humidity_2m)}%`;
         $("windSpeed").textContent = `${Math.round(current.wind_speed_10m)} km/h`;
-        $("forecastNote").textContent = data.timezone ? new Intl.DateTimeFormat(undefined, { timeZone: data.timezone, hour: "numeric", minute: "2-digit" }).format(new Date()) + " local" : "High & low";
+        $("forecastNote").textContent = "High & low";
         forecast.replaceChildren();
 
         for (let i = 0; i < 5; i += 1) {
           const outlook = weatherFor(daily.weather_code[i]);
           const article = document.createElement("article");
           article.className = "day";
+          article.removeAttribute("aria-hidden");
           article.setAttribute("aria-label", `${dateLabel(daily.time[i], i)}: ${outlook.label}, high ${Math.round(daily.temperature_2m_max[i])} degrees, low ${Math.round(daily.temperature_2m_min[i])} degrees`);
           const rain = Number(daily.precipitation_probability_max && daily.precipitation_probability_max[i]);
           const dayName = document.createElement("div");
@@ -555,8 +718,10 @@
         }
 
         forecast.setAttribute("aria-busy", "false");
-        $("updatedAt").textContent = isFallback ? "Saved outlook · live data unavailable" : `Updated ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())}`;
-        setStatus(isFallback ? "fallback" : "live", isFallback ? "Saved outlook" : "Live conditions");
+        currentPanel.setAttribute("aria-busy", "false");
+        $("updatedAt").textContent = `Updated ${localTime(data.timezone)}`;
+        hasWeather = true;
+        setStatus("live", "Live conditions");
       }
 
       async function getForecast(place) {
@@ -574,10 +739,15 @@
         const response = await fetch(endpoint, { signal: AbortSignal.timeout(9000) });
         if (!response.ok) throw new Error("Weather service returned an error.");
         const data = await response.json();
-        if (!data.current || !data.daily || !Array.isArray(data.daily.time) || data.daily.time.length < 5) {
+        const dailyFields = ["time", "weather_code", "temperature_2m_max", "temperature_2m_min"];
+        if (!data.current || !data.daily || dailyFields.some((field) => !Array.isArray(data.daily[field]) || data.daily[field].length < 5)) {
           throw new Error("Weather service returned an incomplete forecast.");
         }
-        return { ...data, city: place.name, country: place.country, admin1: place.admin1 };
+        const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code"];
+        if (currentFields.some((field) => !Number.isFinite(Number(data.current[field])))) {
+          throw new Error("Weather service returned incomplete current conditions.");
+        }
+        return { ...data, city: place.name, country: place.country, admin1: place.admin1, local: place.local };
       }
 
       async function searchCity(name) {
@@ -590,51 +760,112 @@
         return result.results[0];
       }
 
-      async function loadCity(name) {
+      async function runLoad(load) {
+        const focusedControl = document.activeElement === retryButton ? input : document.activeElement;
         button.disabled = true;
+        locationButton.disabled = true;
         input.disabled = true;
-        $("notice").textContent = "";
-        $("notice").dataset.kind = "";
+        clearNotice();
         setStatus("loading", "Finding the forecast");
         forecast.setAttribute("aria-busy", "true");
+        currentPanel.setAttribute("aria-busy", "true");
+        if (!hasWeather) renderSkeletons();
         try {
-          const place = await searchCity(name);
-          const data = await getForecast(place);
-          render(data, false);
-          input.value = "";
-          input.placeholder = `Search another city…`;
+          const result = await load();
+          activePlace = result.place;
+          render({ ...result.data, local: result.place.local });
+          if (result.place.name !== "Your location") {
+            input.value = "";
+            input.placeholder = "Search another city…";
+          }
+          clearNotice();
         } catch (error) {
-          $("notice").dataset.kind = "error";
-          $("notice").textContent = error.name === "TimeoutError"
-            ? "That’s taking too long. Check your connection and try again."
+          clearSkeletons();
+          if (!hasWeather) {
+            $("currentTemp").textContent = "—";
+            $("currentCondition").textContent = "Forecast unavailable";
+            $("todayHighLow").textContent = "Try again to load conditions";
+            $("feelsLike").textContent = "—";
+            $("humidity").textContent = "—";
+            $("windSpeed").textContent = "—";
+            renderEmpty();
+          }
+          const message = error.name === "TimeoutError"
+            ? "Weather is taking too long to respond. Check your connection and try again."
             : error.message || "Couldn’t load the forecast. Please try again.";
-          setStatus("live", "Showing last outlook");
+          showNotice(message, "error", true);
+          setStatus("fallback", hasWeather ? "Last forecast" : "Forecast unavailable");
           forecast.setAttribute("aria-busy", "false");
+          currentPanel.setAttribute("aria-busy", "false");
         } finally {
           button.disabled = false;
+          locationButton.disabled = false;
           input.disabled = false;
-          input.focus();
+          if (focusedControl === input || focusedControl === button || focusedControl === locationButton) {
+            focusedControl.focus();
+          }
         }
+      }
+
+      function loadCity(name) {
+        retryAction = () => loadCity(name);
+        runLoad(async () => {
+          const place = await searchCity(name);
+          return { place, data: await getForecast(place) };
+        });
+      }
+
+      function loadPlace(place) {
+        retryAction = () => loadPlace(place);
+        runLoad(async () => ({ place, data: await getForecast(place) }));
+      }
+
+      function loadCurrentLocation() {
+        retryAction = loadCurrentLocation;
+        runLoad(async () => {
+          if (!navigator.geolocation) throw new Error("Location isn’t available in this browser. Search for a city instead.");
+          const position = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, (error) => {
+              const messages = {
+                1: "Location access was denied. Allow it in your browser settings, or search for a city instead.",
+                2: "Your location couldn’t be determined. Try again or search for a city.",
+                3: "Location took too long to respond. Try again or search for a city."
+              };
+              reject(new Error(messages[error.code] || "Couldn’t access your location. Search for a city instead."));
+            }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+          });
+          const place = {
+            name: "Your location",
+            country: "Current location",
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            local: true
+          };
+          return { place, data: await getForecast(place) };
+        });
       }
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const city = input.value.trim();
         if (!city) {
-          $("notice").dataset.kind = "error";
-          $("notice").textContent = "Enter a city name to search.";
+          showNotice("Enter a city name to search.", "error", false);
           input.focus();
           return;
         }
         loadCity(city);
       });
 
-      render(fallbackWeather, true);
-      const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.6762, longitude: 139.6503 };
-      getForecast(tokyo).then((data) => render(data, false)).catch(() => {
-        $("notice").textContent = "Showing a saved Tokyo outlook. Live data couldn’t be reached.";
-        setStatus("fallback", "Saved outlook");
+      retryButton.addEventListener("click", () => {
+        if (retryAction) retryAction();
       });
+      locationButton.addEventListener("click", loadCurrentLocation);
+      loadPlace(activePlace);
+      window.setInterval(() => {
+        if (hasWeather) {
+          updatePlaceDetail({ ...activePlace, timezone: activeTimezone });
+        }
+      }, 30000);
     })();
   </script>
 </body>
